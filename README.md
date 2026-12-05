@@ -1,7 +1,7 @@
 # Paper Search Agent
 
 An agent that finds research papers from a plain-language description, built with
-Gemini and LangGraph, plus the tooling to evaluate it. The trial report is `report.pdf`.
+Gemini and LangGraph, plus the tooling to evaluate it. The trial report is `report_PaperSearch.pdf`.
 
 Note: This README file is written manually by me.
 
