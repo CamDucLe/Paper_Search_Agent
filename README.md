@@ -9,7 +9,7 @@ Note: This README file is written manually by me.
 
 ```bash
 uv sync
-cp .env.example .env        # then set API KEYS/TOKENS
+cp .env.example .env        # then set API KEYS/TOKENS (see .env.example)
 
 # Test what implemented graph return (in the console/terminal)
 sh scripts/run_agent.sh "papers on efficient sparse attention in Transformers"
