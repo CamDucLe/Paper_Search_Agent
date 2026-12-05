@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cam's Paper Finder</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar" aria-label="Explorations">
+      <div class="brand"><span class="brand-mark">✦</span>Cam's Paper Finder</div>
+      <button id="new-search" class="btn btn-block" type="button">+ New search</button>
+      <div class="side-heading">Explorations</div>
+      <ul id="history" class="history"></ul>
+      <button id="clear-history" class="link-btn" type="button" hidden>Clear history</button>
+    </aside>
+
+    <main id="main">
+      <section id="home-view" class="home">
+        <h1 class="logo"><span class="brand-mark">✦</span>Cam's Paper Finder</h1>
+        <p class="tagline">
+          <strong>An agentic literature search assistant.</strong>
+          It plans queries, retrieves papers from arXiv, judges each abstract against
+          explicit criteria, and keeps only the papers it can justify.
+        </p>
+
+        <form id="search-form" class="search-box">
+          <label class="sr-only" for="query">Describe the papers you are looking for</label>
+          <textarea id="query" rows="3" maxlength="2000" required
+            placeholder="Describe the papers you are looking for"></textarea>
+          <div class="search-actions">
+            <label class="field" for="mode">Depth
+              <select id="mode">
+                <option value="standard">Standard (1 loop)</option>
+                <option value="deep">Deep (3 loops)</option>
+              </select>
+            </label>
+            <label class="field" for="results-per-query">Results per query
+              <select id="results-per-query">
+                <option value="10" selected>10</option>
+                <option value="15">15</option>
+                <option value="20">20</option>
+                <option value="25">25</option>
+              </select>
+            </label>
+            <label class="field" for="target-papers">Target papers
+              <select id="target-papers">
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20" selected>20</option>
+                <option value="25">25</option>
+              </select>
+            </label>
+            <button id="submit" class="btn btn-primary" type="submit">Search</button>
+          </div>
+          <p class="hint" id="mode-hint">
+            Standard: 1 loop (one retrieval round), faster. Deep: up to 3 loops, with a
+            coverage check between loops. Each query returns up to "Results per query"
+            candidates per provider; the search stops early once "Target papers"
+            highly relevant papers are found.
+          </p>
+        </form>
+
+        <div id="examples" class="examples"></div>
+      </section>
+
+      <section id="results-view" class="results" hidden>
+        <div class="pane chat-pane" id="chat-pane" aria-label="Agent steps">
+          <div class="bubble user" id="user-bubble"></div>
+          <div class="bubble agent">
+            <div class="agent-head">
+              <span id="status-text">Researching…</span>
+              <button id="toggle-steps" class="link-btn" type="button">Collapse steps</button>
+            </div>
+            <ul id="steps" class="steps"></ul>
+          </div>
+          <div id="summary" class="bubble agent summary" hidden></div>
+        </div>
+
+        <div class="pane papers-pane" aria-label="Papers">
+          <header class="papers-head">
+            <h2 id="paper-count">Papers</h2>
+            <div class="export">
+              <button id="export-json" class="btn" type="button">Export JSON</button>
+              <button id="export-bib" class="btn" type="button">Export BibTeX</button>
+            </div>
+          </header>
+          <div id="papers" class="papers"></div>
+          <nav id="pager" class="pager" aria-label="Pages"></nav>
+        </div>
+
+        <aside class="pane insights-pane" aria-label="Insights">
+          <h3>Insights</h3>
+          <details open>
+            <summary>Sort by</summary>
+            <div id="sort-options" class="options"></div>
+          </details>
+          <details open>
+            <summary>Criteria</summary>
+            <div id="criteria-options" class="options"></div>
+          </details>
+          <details>
+            <summary>Year</summary>
+            <div id="year-options" class="options"></div>
+          </details>
+          <details>
+            <summary>Source</summary>
+            <div id="source-options" class="options"></div>
+          </details>
+          <button id="reset-filters" class="link-btn" type="button">Reset filters</button>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

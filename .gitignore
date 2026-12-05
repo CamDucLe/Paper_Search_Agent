@@ -222,5 +222,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Downloaded benchmark datasets
+/benchmarks/
+
 
 asta_repo

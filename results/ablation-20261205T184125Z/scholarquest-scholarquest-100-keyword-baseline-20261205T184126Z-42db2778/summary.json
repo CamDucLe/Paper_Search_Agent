@@ -1,0 +1,169 @@
+{
+  "benchmark": "scholarquest",
+  "split": "scholarquest-100",
+  "dataset_path": "benchmarks/processed/normalized-20261205T170814Z-c40153f1/evaluation_dataset.json",
+  "dataset_created_at": "2026-12-05T17:08:14.978384+00:00",
+  "source_url": "https://raw.githubusercontent.com/pty12345/ScholarQuest/main/datasets/ScholarQuest-100.jsonl",
+  "agent": {
+    "label": "keyword-baseline",
+    "name": "arxiv-keyword-baseline",
+    "providers": [
+      "arxiv"
+    ],
+    "top_k": 20
+  },
+  "generated_at": "2026-12-05T18:42:51.802329+00:00",
+  "run_seconds": 85.72975776900057,
+  "selection": {
+    "query_limit": 20,
+    "seed": 0,
+    "query_count": 20,
+    "available_query_count": 100,
+    "skipped_without_gold": 0,
+    "query_ids": [
+      "BQ_000969",
+      "BQ_002800",
+      "BQ_001018",
+      "BQ_000047",
+      "BQ_000445",
+      "BQ_001198",
+      "BQ_001144",
+      "BQ_000980",
+      "BQ_000576",
+      "BQ_001142",
+      "BQ_000870",
+      "BQ_001659",
+      "BQ_000382",
+      "BQ_001170",
+      "BQ_000213",
+      "BQ_000499",
+      "BQ_002748",
+      "BQ_000165",
+      "BQ_001819",
+      "BQ_000440"
+    ]
+  },
+  "k_values": [
+    5,
+    10,
+    20
+  ],
+  "coverage_metrics": {
+    "recall": 0.015000000000000003,
+    "weighted_recall": 0.015000000000000003,
+    "recall@5": 0.005,
+    "recall@10": 0.005,
+    "recall@20": 0.015000000000000003
+  },
+  "lower_bound_metrics": {
+    "precision": 0.0075000000000000015,
+    "f1": 0.01,
+    "hit": 0.15,
+    "mrr": 0.015625,
+    "ndcg@5": 0.0065602538756170895,
+    "ndcg@10": 0.004257155882081049,
+    "ndcg@20": 0.009454851737571988
+  },
+  "complete_gold_metrics": {
+    "query_count": 3,
+    "metrics": {
+      "recall": 0.0,
+      "weighted_recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "hit": 0.0,
+      "mrr": 0.0,
+      "recall@5": 0.0,
+      "ndcg@5": 0.0,
+      "recall@10": 0.0,
+      "ndcg@10": 0.0,
+      "recall@20": 0.0,
+      "ndcg@20": 0.0
+    }
+  },
+  "by_category": {
+    "claim_comparison": {
+      "query_count": 4,
+      "metrics": {
+        "recall": 0.0,
+        "weighted_recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "recall@5": 0.0,
+        "ndcg@5": 0.0,
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "recall@20": 0.0,
+        "ndcg@20": 0.0
+      }
+    },
+    "method_capability": {
+      "query_count": 4,
+      "metrics": {
+        "recall": 0.05,
+        "weighted_recall": 0.05,
+        "precision": 0.025,
+        "f1": 0.03333333333333333,
+        "hit": 0.5,
+        "mrr": 0.028125,
+        "recall@5": 0.0,
+        "ndcg@5": 0.0,
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "recall@20": 0.05,
+        "ndcg@20": 0.0259884792774547
+      }
+    },
+    "scope_control": {
+      "query_count": 6,
+      "metrics": {
+        "recall": 0.0,
+        "weighted_recall": 0.0,
+        "precision": 0.0,
+        "f1": 0.0,
+        "hit": 0.0,
+        "mrr": 0.0,
+        "recall@5": 0.0,
+        "ndcg@5": 0.0,
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "recall@20": 0.0,
+        "ndcg@20": 0.0
+      }
+    },
+    "setting_anchor": {
+      "query_count": 6,
+      "metrics": {
+        "recall": 0.016666666666666666,
+        "weighted_recall": 0.016666666666666666,
+        "precision": 0.008333333333333333,
+        "f1": 0.011111111111111112,
+        "hit": 0.16666666666666666,
+        "mrr": 0.03333333333333333,
+        "recall@5": 0.016666666666666666,
+        "ndcg@5": 0.02186751291872363,
+        "recall@10": 0.016666666666666666,
+        "ndcg@10": 0.014190519606936831,
+        "recall@20": 0.016666666666666666,
+        "ndcg@20": 0.014190519606936831
+      }
+    }
+  },
+  "cost": {
+    "mean_llm_calls": 0.0,
+    "mean_provider_calls": 1.0
+  },
+  "evidence": null,
+  "verified_only_metrics": null,
+  "mean_returned_count": 20.0,
+  "mean_matched_count": 0.15,
+  "mean_latency_seconds": 4.286032102600257,
+  "title_matched_papers": 0,
+  "notes": [
+    "coverage_metrics (recall) stay unbiased only when gold is a uniform random sample of the true relevant set; lower_bound_metrics count every unlabelled returned paper as wrong.",
+    "complete_gold_metrics uses only queries whose gold set is complete, where precision and F1 are not lower bounds.",
+    "ScholarQuest gold was capped at 10 IDs sampled per query, so most queries have incomplete gold."
+  ]
+}

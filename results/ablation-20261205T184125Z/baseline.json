@@ -1,0 +1,22 @@
+{
+  "run_dir": "results/ablation-20261205T184125Z/scholarquest-scholarquest-100-keyword-baseline-20261205T184126Z-42db2778",
+  "query_count": 20,
+  "coverage_metrics": {
+    "recall": 0.015000000000000003,
+    "weighted_recall": 0.015000000000000003,
+    "recall@5": 0.005,
+    "recall@10": 0.005,
+    "recall@20": 0.015000000000000003
+  },
+  "lower_bound_metrics": {
+    "precision": 0.0075000000000000015,
+    "f1": 0.01,
+    "hit": 0.15,
+    "mrr": 0.015625,
+    "ndcg@5": 0.0065602538756170895,
+    "ndcg@10": 0.004257155882081049,
+    "ndcg@20": 0.009454851737571988
+  },
+  "mean_returned_count": 20.0,
+  "mean_latency_seconds": 4.286032102600257
+}
