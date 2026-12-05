@@ -5,24 +5,27 @@ description = ""
 readme = "README.md"
 requires-python = "==3.13.*"
 dependencies = [
-    "langchain",
+    "pandas",
     "langgraph",
+    "langchain",
+    "langchain-google-genai",
     "transformers",
 ]
 
 [dependency-groups]
 dev = [
-    "pip==26.1.2",
-    "pytest==9.1.1",
-    "pytest-asyncio==1.4.0",
-    "ruff==0.15.22",
-
+    "pip",
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
 ]
 
 [tool.ruff]
 line-length = 100
 
 [tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
 asyncio_mode = "auto"
 
 [tool.setuptools.packages.find]

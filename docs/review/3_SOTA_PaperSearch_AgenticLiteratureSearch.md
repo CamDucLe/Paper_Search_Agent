@@ -10,23 +10,35 @@ Modern paper search is converging on a layered architecture:
    demonstrated by SciBERT and citation-informed SPECTER
    ([SciBERT](https://arxiv.org/abs/1903.10676);
    [SPECTER](https://arxiv.org/abs/2004.07180));
-3. graph and citation signals, exemplified by SPECTER's citation-graph training
-   ([SPECTER](https://arxiv.org/abs/2004.07180));
-4. reranking for bounded candidates, which BEIR reports as accurate but
-   computationally expensive on average ([BEIR](https://arxiv.org/abs/2104.08663));
-5. LLM planning, query reformulation, reading, and citation selection, as
-   implemented in PaSa ([PaSa](https://arxiv.org/abs/2501.10120));
-6. evidence-aware presentation and controlled evaluation, emphasized by
-   AstaBench's reproducible tools and confounder-aware protocol
-   ([AstaBench](https://arxiv.org/abs/2510.21652)).
+3. graph and citation signals for discovery and document relatedness, used by
+   SPECTER and by recent search agents ([SPECTER](https://arxiv.org/abs/2004.07180);
+   [PaSa](https://arxiv.org/abs/2501.10120));
+4. bounded, hybrid retrieval and reranking, now also integrated into
+   knowledge-graph and operator-based scholarly systems such as AgenticScholar
+   ([AgenticScholar](https://doi.org/10.1145/3802008));
+5. adaptive, multi-step policies and editable search workflows, explored by
+   PaSa, PaperScout, and PAPER PILOT
+   ([PaSa](https://arxiv.org/abs/2501.10120);
+   [PaperScout](https://arxiv.org/abs/2601.10029);
+   [PAPER PILOT](https://arxiv.org/abs/2607.00597));
+6. evidence-linked candidate verification, exemplified by WisPaper's
+   query-decomposition and checklist workflow
+   ([WisPaper](https://arxiv.org/abs/2512.06879));
+7. more diagnostic evaluation: ScholarQuest tests varied research intents,
+   while AutoResearchBench tests full-text identification and comprehensive
+   discovery ([ScholarQuest](https://arxiv.org/abs/2606.20235);
+   [AutoResearchBench](https://arxiv.org/abs/2604.25256)).
 
 The strongest available evidence does **not** support replacing retrieval with a
-language model. The robust design is hybrid: deterministic retrieval provides a
-circumscribed, auditable candidate set; LLMs organize and interpret it. This is
-an **inference** from BEIR's continued lexical/reranking results and PaSa/Asta's
-tool-based designs, not a conclusion directly stated by all cited authors
+language model. Recent systems still rely on retrieval tools, bounded candidate
+pools, citation expansion, and/or explicit evidence checks; the agent contributes
+planning, adaptation, and interpretation around those mechanisms. This is an
+**inference** from the combined retrieval and agent literature, not a conclusion
+directly stated by every cited author
 ([BEIR](https://arxiv.org/abs/2104.08663);
 [PaSa](https://arxiv.org/abs/2501.10120);
+[PaperScout](https://arxiv.org/abs/2601.10029);
+[WisPaper](https://arxiv.org/abs/2512.06879);
 [AstaBench](https://arxiv.org/abs/2510.21652)).
 
 Google documents broad-web scholarly retrieval ([Scholar
@@ -103,6 +115,42 @@ candidate list. BEIR reports that reranking and late-interaction systems achieve
 strong average zero-shot performance at high computational cost, which supports
 reporting accuracy together with efficiency
 ([BEIR](https://arxiv.org/abs/2104.08663)).
+
+### 2.5 Recent systems and benchmarks
+
+Recent work extends the retrieval foundations above in several distinct
+directions. **AgenticScholar** combines a scholarly knowledge graph, hybrid
+query planning, and composable DAG operators; its search operator uses BM25 for
+metadata constraints, dense retrieval for semantic intent, and an LLM reranker.
+It broadens the objective from finding papers to executing retrieval, synthesis,
+and discovery workflows ([AgenticScholar](https://doi.org/10.1145/3802008)).
+**PaperScout** models search as sequential decisions and introduces
+sequence-level policy optimization (PSPO) to align training feedback with
+complete tool interactions; its main contribution is agent-policy optimization,
+not a replacement for the retrieval backend
+([PaperScout](https://arxiv.org/abs/2601.10029)). **PAPER PILOT** makes the
+workflow an editable DAG and uses clarification and user feedback to update
+search operations, while **WisPaper** decomposes intent into search queries and
+verifies candidates against an evidence-linked checklist
+([PAPER PILOT](https://arxiv.org/abs/2607.00597);
+[WisPaper](https://arxiv.org/abs/2512.06879)). These designs treat interaction,
+workflow control, and grounding as separate problems rather than assuming a
+stronger embedding alone will solve complex search.
+
+Recent benchmarks also reveal limitations that classical ranking metrics can
+miss. **ScholarQuest** evaluates 1,111 computer-science queries across
+method-oriented, setting-anchored, scope-controlled, and comparison-based
+intents in a shared literature environment. Its best agentic system reports
+0.312 Recall@100, compared with 0.212 for its strongest non-agentic baseline;
+scope control remains difficult and greater token use does not reliably improve
+recall ([ScholarQuest](https://arxiv.org/abs/2606.20235)). **AutoResearchBench**
+uses full text from more than three million arXiv papers and separates
+identifying a specific target paper (Deep Research) from collecting a complete
+set (Wide Research). The best reported results are 9.39\% accuracy and 9.31\%
+IoU respectively, indicating that scientific reasoning and comprehensive
+discovery remain difficult even for strong general agents
+([AutoResearchBench](https://arxiv.org/abs/2604.25256)). These scores come from
+different tasks and are not directly comparable to one another or to AstaBench.
 
 ## 3. Agentic scholarly search
 
@@ -205,136 +253,241 @@ claim of which system is "better" requires the matched, independently judged
 experiment in [Google Scholar and the comparison
 method](GOOGLE_SCHOLAR_COMPARISON.md).
 
-## 5. State-of-the-art gaps relevant to Part 3
+## Paper summaries from `papers_SOTA`
 
-### 5.1 Verifiable evidence
+The quantitative results below are reported by the papers on their respective
+benchmarks. They should not be compared directly when query sets, corpora, or
+metrics differ.
 
-The AstaBench grader visibly consumes submitted `markdown_evidence`, but the
-inspected implementation does not establish an exact source-text authenticity
+### PaSa: An LLM Agent for Comprehensive Academic Paper Search
+
+[PDF](papers_SOTA/PaSa.pdf) · [arXiv:2501.10120](https://arxiv.org/abs/2501.10120)
+
+- **Method:** PaSa separates search into a Crawler and a Selector. The Crawler
+  rewrites queries, searches for and reads papers, and expands through citations;
+  the Selector evaluates each paper against the request. The Crawler is trained
+  with reinforcement learning on AutoScholarQuery, a synthetic dataset derived
+  from papers at leading AI conferences. RealScholarQuery, containing 50
+  real-world queries, is used to assess generalization.
+- **Conclusion:** The authors report that PaSa-7B outperforms the evaluated
+  baselines, including Google paired with GPT-4o, in recall on both test sets.
+  Ablations show a substantial recall drop when citation expansion is removed.
+  The results primarily reflect AI-focused queries and the paper's evaluation
+  setup.
+
+### PaperScout: An Autonomous Agent for Academic Paper Search with Process-Aware Sequence-Level Policy Optimization
+
+[PDF](papers_SOTA/PaperScout.pdf) · [arXiv:2601.10029](https://arxiv.org/abs/2601.10029)
+
+- **Method:** PaperScout models paper search as a POMDP: the agent maintains a
+  paper pool and adaptively decides when to use Search or Expand. It proposes
+  PSPO, which optimizes the policy at the level of complete interactions rather
+  than assigning sparse rewards to individual tokens, aiming to reduce noisy
+  credit assignment in multi-step trajectories.
+- **Conclusion:** Synthetic and real-world experiments show that PaperScout
+  trained with PSPO improves recall and relevance over the evaluated retrieval
+  and RL baselines. The authors note that the current evaluation focuses
+  primarily on computer science and publicly accessible papers.
+
+### PAPER PILOT: Multi-Turn Agentic Scientific Literature Search via Workflow Induction
+
+[PDF](papers_SOTA/Multi-Turn-Agentic-Scientific-Literature-Search.pdf) ·
+[arXiv:2607.00597](https://arxiv.org/abs/2607.00597)
+
+- **Method:** Given an anchor paper and a query, the agent constructs an
+  executable workflow DAG containing keyword search, citation expansion,
+  filtering, scoring, reranking, and evidence extraction. It asks clarifying
+  questions and uses the responses to revise both the query and workflow. The
+  model is trained through supervised workflow imitation and preference
+  optimization over controlled workflow corruptions.
+- **Conclusion:** In the paper's evaluation, PAPER PILOT-9B improves retrieval
+  metrics over the baseline Qwen3.5-9B toolset agent in the multi-turn setting,
+  while reducing workflow execution errors from 9.5% to 0%. The results support
+  explicit, editable workflows as a way to incorporate user feedback into search.
+
+### WisPaper: Your AI Scholar Search Engine
+
+[PDF](papers_SOTA/WisPaper.pdf) · [arXiv:2512.06879](https://arxiv.org/abs/2512.06879)
+
+- **Method:** Deep Search decomposes a query into multiple search queries and a
+  verification checklist, both of which users can edit. The system checks each
+  candidate against the checklist, links each criterion to evidence from the
+  paper, and ranks candidates by how well they satisfy the criteria. Search is
+  connected to a personal paper library and a feed for tracking new work.
+- **Conclusion:** The authors report 93.70% accuracy for the validation step and
+  22.26% recall for the end-to-end pipeline on TaxoBench. The results highlight
+  evidence-based verification, while the overall recall indicates that many
+  relevant papers remain undiscovered.
+
+### AgenticScholar: Agentic Data Management with Pipeline Orchestration for Scholarly Corpora
+
+[PDF](papers_SOTA/AgenticScholar.pdf) ·
+[DOI: 10.1145/3802008](https://doi.org/10.1145/3802008)
+
+- **Method:** AgenticScholar combines a structured knowledge graph for scholarly
+  corpora, hybrid query planning, and a library of operators that can be composed
+  into DAGs. An LLM planner translates natural-language requests into plans.
+  Search combines BM25 for metadata constraints with dense retrieval for
+  semantic intent, followed by LLM reranking. Operators support retrieval,
+  graph traversal, synthesis, and knowledge discovery.
+- **Conclusion:** The authors report improvements in effectiveness, efficiency,
+  and interpretability on the evaluated tasks, as well as support for a broader
+  range of scholarly queries than search alone. The evaluation currently
+  focuses on selected areas of computer science; other disciplines may require
+  domain-specific planning and reasoning.
+
+### ScholarQuest: A Taxonomy-Guided Benchmark for Agentic Academic Paper Search in Open Literature Environments
+
+[PDF](papers_SOTA/ScholarQuest.pdf) · [arXiv:2606.20235](https://arxiv.org/abs/2606.20235)
+
+- **Method:** ScholarQuest builds a benchmark of 1,111 computer-science queries
+  across four intents: method-oriented, setting-anchored, scope-controlled, and
+  comparison-based. Gold sets are constructed through multi-source retrieval,
+  query rewriting, citation-graph expansion, multi-stage relevance assessment,
+  and human review. ScholarBase and a shared harness enable controlled
+  comparisons of systems and agents.
+- **Conclusion:** Agentic methods achieve higher overall Recall@100 than
+  single-shot retrieval; the best system reaches 0.312 versus 0.212 for the
+  strongest non-agentic baseline in this evaluation. Recall remains limited,
+  scope control is difficult, and greater token use or effort does not guarantee
+  better results. The benchmark focuses on computer science and arXiv, and
+  primarily judges relevance from titles, abstracts, and metadata.
+
+### AutoResearchBench: Benchmarking AI Agents on Complex Scientific Literature Discovery
+
+[PDF](papers_SOTA/AutoResearchBench.pdf) · [arXiv:2604.25256](https://arxiv.org/abs/2604.25256)
+
+- **Method:** AutoResearchBench creates 1,000 expert-curated queries over an
+  arXiv corpus of more than three million full-text papers. Deep Research asks
+  agents to identify a target paper from detailed evidence; Wide Research asks
+  them to collect the complete set of papers satisfying given conditions. The
+  data is built through a human--machine process with expert-verified answers,
+  and the benchmark provides a search environment for evaluating multi-step
+  agents.
+- **Conclusion:** Even strong models achieve only 9.39% accuracy on Deep
+  Research and 9.31% IoU on Wide Research in the paper's evaluation. The authors
+  conclude that full-text browsing, scientific reasoning, handling conjunctive
+  constraints, and comprehensive paper discovery remain major limitations;
+  general web-browsing benchmark results do not adequately represent these
+  capabilities.
+
+## 5. Remaining gaps after the recent SOTA
+
+The newer papers narrow several gaps identified in earlier drafts. WisPaper
+already decomposes intent into a verification checklist and links criteria to
+paper evidence; PAPER PILOT already supports clarification and editable
+workflows; PaperScout studies policy optimization for multi-step search. These
+capabilities should be treated as prior art, not proposed as untouched
+innovations. The more defensible gaps are about independent verification,
+coverage, robustness, and measurable trade-offs.
+
+### 5.1 Evidence quality is not the same as evidence display
+
+WisPaper explicitly requires evidence-backed candidate verification and reports
+93.70\% validation accuracy, alongside 22.26\% end-to-end recall on TaxoBench
+([WisPaper](https://arxiv.org/abs/2512.06879)). This is progress beyond a
+generated relevance rationale. However, the reported validation accuracy and
+overall recall measure different stages; they do not by themselves establish
+independently verified quote authenticity or entailment across full paper text.
+The inspected AstaBench grader consumes submitted `markdown_evidence`, but the
+reviewed implementation does not establish an exact source-text authenticity
 check ([grader](../../asta_repo/asta-bench/astabench/evals/paper_finder/eval.py#L51)).
+Thus, provenance and faithfulness remain evaluation questions, not a claim that
+no existing system attempts evidence grounding.
 
-It is therefore reasonable to evaluate, rather than assume, quote correctness,
-provenance, and entailment. A proposed innovation is to verify every displayed
-reason against retrieved paper text and abstain or downgrade unverified results.
+### 5.2 Coverage remains difficult to estimate
 
-### 5.2 Coverage and uncertainty
+ScholarQuest reports that its best system reaches 0.312 Recall@100 on its
+1,111-query CS benchmark, while noting that scope control remains difficult and
+more planner tokens do not reliably improve recall
+([ScholarQuest](https://arxiv.org/abs/2606.20235)). AutoResearchBench finds
+low performance on full-text target identification and wide-set discovery
+([AutoResearchBench](https://arxiv.org/abs/2604.25256)). These results expose
+different failure modes, but neither establishes a general completeness
+estimate for an arbitrary query or live index. Corpus scope, query intent, and
+the answer-set construction process all affect what ``recall'' means.
 
-Google does not expose an exportable completeness estimate in the cited bulk
-access help, and the observed Asta cards do not show an explicit missed-coverage
-estimate ([Scholar
-Help](https://scholar.google.com/intl/en/scholar/help.html);
-[Asta observation](try_out_Find_Papers/try_2.png)). A proposed capability
-could estimate uncertainty from:
+### 5.3 Adaptivity must justify its cost
 
-- disagreement across Semantic Scholar, OpenAlex, and arXiv;
-- vocabulary/domain coverage;
-- citation and metadata completeness;
-- query-route confidence;
-- stopping-policy gain saturation.
+PaperScout and PAPER PILOT show active work on selecting or editing actions
+during multi-step search ([PaperScout](https://arxiv.org/abs/2601.10029);
+[PAPER PILOT](https://arxiv.org/abs/2607.00597)). Yet adaptivity alone is not
+evidence of efficiency: ScholarQuest reports that additional planner-token
+consumption does not consistently yield higher recall, while
+AutoResearchBench reports limited gains from longer trajectories and more tool
+calls. A useful open question is which query rewrite, citation hop, verification,
+or reranking call produces enough marginal retrieval value to justify its
+latency and cost.
 
-### 5.3 Budget-aware adaptive search
+### 5.4 Generalization and diversity need direct tests
 
-The system should decide whether another rewrite, graph hop, or reranking call is
-worth its cost. This can be benchmarked as Pareto frontier quality against time,
-tokens, and API calls rather than by recall alone.
+Several recent evaluations have constrained domains or corpora: ScholarQuest
+focuses on CS and arXiv-grounded literature, AutoResearchBench uses an arXiv
+corpus, and PaSa's synthetic training queries are derived from leading AI
+venues. AgenticScholar also notes that its current evaluation is concentrated
+in selected CS fields ([PaSa](https://arxiv.org/abs/2501.10120);
+[AgenticScholar](https://doi.org/10.1145/3802008)). Cross-disciplinary
+generalization should therefore be measured rather than assumed. Similarly,
+diversity-aware ranking remains a hypothesis: citation expansion can improve
+discovery, but whether it over-concentrates results in popular methods or
+citation communities requires a query-level analysis.
 
-### 5.4 Domain adaptation
+### 5.5 User feedback is prior art; persistent preference handling is open
 
-A generic semantic retriever may not understand field-specific terminology or
-method constraints. A route-aware agent could use different query expansions,
-metadata, and evidence extractors for biomedicine, HCI, economics, or physics.
-
-### 5.5 Diversity without sacrificing relevance
-
-**Hypothesis.** If repeated items from the same method or citation community
-dominate top-k, a novelty/diversity-aware reranker could improve coverage. This
-must be measured; the current evidence does not establish the prevalence of that
-failure.
-
-### 5.6 Expert feedback
-
-**Proposed interaction.** Lightweight feedback such as "too broad", "not this
-method", or "I need replication papers" could update the structured constraints
-already used by Asta's query analyzer, instead of requiring a completely fresh
-search ([Asta
-analyzer](../../asta_repo/asta-paper-finder/agents/mabool/api/mabool/agents/query_analyzer/query_analyzer.py#L100)).
+PAPER PILOT already asks clarifying questions and applies feedback by editing
+the search workflow. The remaining product question is whether preferences and
+constraints can be carried across turns or sessions without silently changing
+the research question. This requires explicit user control and evaluation of
+constraint preservation, not merely adding a chat interface.
 
 ## 6. Recommendations for this project's agent
 
-Items below are **engineering recommendations inferred from** the cited
-literature and source inspection, not claims that the cited papers proved each
-implementation detail:
+The following are design and evaluation recommendations informed by the
+foundations and newer systems above. They are not claims of novelty:
 
-1. **Start with a reproducible hybrid baseline.** Use BM25 plus dense semantic
-   search and reciprocal-rank fusion over a dated scholarly corpus; BEIR
-   supports lexical baselines and task-dependent model selection
-   ([BEIR](https://arxiv.org/abs/2104.08663)).
-2. **Rerank a bounded candidate set.** Avoid sending hundreds of papers directly
-   to an LLM; BEIR reports strong reranking performance together with high
-   computational cost, motivating selective candidate reranking
-   ([BEIR](https://arxiv.org/abs/2104.08663)).
-3. **Read selectively.** First use title/abstract and metadata; fetch full text
-   only for finalists or ambiguous evidence, following the retrieve-before-read
-   pattern demonstrated by PaSa's tool-based reading decisions
-   ([PaSa](https://arxiv.org/abs/2501.10120)).
-4. **Represent intent structurally.** Preserve topic, methodology, population,
-   date, venue, exclusions, and desired evidence as typed constraints; this
-   mirrors Asta's structured query specification path
-   ([Asta
-   analyzer](../../asta_repo/asta-paper-finder/agents/mabool/api/mabool/agents/query_analyzer/query_analyzer.py#L100)).
-5. **Use citation expansion conditionally.** Compare citations, references, and
-   author or citation-graph neighbors against query-rewrite gain; SPECTER
-   demonstrates a citation-graph signal for document relatedness
-   ([SPECTER](https://arxiv.org/abs/2004.07180)).
-6. **Require grounding.** Every rationale should link to paper text and pass a
-   verification check; this targets the benchmark's evidence instruction
-   rather than assuming current mechanical enforcement
-   ([Asta task](../../asta_repo/asta-bench/astabench/evals/paper_finder/task.py#L42)).
-7. **Report abstention and gaps.** Do not turn sparse evidence into a confident
-   recommendation; the inspected AstaBench scorer depends on evidence supplied
-   for each result, so unsupported evidence can directly affect the judgement
-   ([Asta
-   grader](../../asta_repo/asta-bench/astabench/evals/paper_finder/eval.py#L51)).
-8. **Evaluate as a policy.** Log each action, tool result, token use, latency,
-   and stopping reason, consistent with AstaBench's emphasis on cost and tool
-   confounders ([AstaBench](https://arxiv.org/abs/2510.21652)).
-9. **Measure against strong simple baselines.** BM25 and BM25+dense+rerank must be
-   included before claiming an agentic gain; BEIR establishes that BM25 is a
-   robust baseline ([BEIR](https://arxiv.org/abs/2104.08663)).
-10. **Use AstaBench patterns, not AstaBench as an oracle.** Reuse task taxonomy,
-    schema discipline, and confounder reporting; build an independent expert
-    judgement layer for this project's questions. This follows the benchmark's
-    controlled-tools protocol and its own warning that task/agent confounders
-    matter ([AstaBench](https://arxiv.org/abs/2510.21652)).
+1. **Keep a reproducible hybrid baseline.** Combine BM25 or equivalent lexical
+   search with dense retrieval and rank fusion over a dated corpus; rerank only
+   a bounded candidate set. This retains BEIR's robust lexical baseline while
+   following hybrid scholarly retrieval designs such as AgenticScholar
+   ([BEIR](https://arxiv.org/abs/2104.08663);
+   [AgenticScholar](https://doi.org/10.1145/3802008)).
+2. **Represent intent and task type explicitly.** Preserve topic, methods,
+   setting, date, venue, exclusions, and evidence requirements as structured
+   constraints. Evaluate navigational, metadata, semantic, method-oriented,
+   scope-controlled, and comparison queries separately, drawing on
+   PaperFindingBench and ScholarQuest rather than collapsing them into one
+   average score ([ScholarQuest](https://arxiv.org/abs/2606.20235)).
+3. **Treat agent actions as a policy and expose the workflow.** Log search,
+   expansion, filtering, verification, and stopping actions. Compare against
+   PaSa, PaperScout, and PAPER PILOT where feasible; their crawler/selector,
+   sequence-level policy, and editable-workflow approaches are distinct
+   baselines, not interchangeable labels for ``agentic search''
+   ([PaSa](https://arxiv.org/abs/2501.10120);
+   [PaperScout](https://arxiv.org/abs/2601.10029);
+   [PAPER PILOT](https://arxiv.org/abs/2607.00597)).
+4. **Make evidence auditable.** Show the source and span behind each criterion
+   judgement, then separately measure exact quote support and entailment.
+   WisPaper establishes checklist-based evidence verification as prior art, so
+   a contribution must demonstrate stronger reliability or a measurable
+   end-to-end benefit rather than merely displaying citations
+   ([WisPaper](https://arxiv.org/abs/2512.06879)).
+5. **Measure both relevance and coverage.** Report precision@k, recall against
+   a carefully constructed pooled set, nDCG/MRR, hard-constraint pass rate,
+   duplicate rate, and evidence faithfulness. Use full-text tasks when claims
+   depend on details unavailable in abstracts, as motivated by
+   AutoResearchBench ([AutoResearchBench](https://arxiv.org/abs/2604.25256)).
+6. **Report efficiency and stopping quality.** Record latency, tokens, API
+   calls, candidates inspected, and stopping reason. Compare quality-cost
+   frontiers rather than assuming that longer trajectories or more tool calls
+   help ([AstaBench](https://arxiv.org/abs/2510.21652);
+   [ScholarQuest](https://arxiv.org/abs/2606.20235)).
+7. **Control the evaluation and state its limits.** Freeze query sets and
+   corpus cutoffs where possible, pool candidates from all systems, use blind
+   independent relevance judgments, and report inter-annotator agreement.
+   Do not compare raw scores across benchmarks with different corpora, gold-set
+   construction, or metrics.
 
-## 7. A proposed Part 3 innovation
-
-The highest-value candidate is **claim-grounded, source-verified paper search**:
-
-1. Retrieve and rerank papers.
-2. Generate criterion-level reasons using paper text.
-3. Quote a minimal source span for each reason.
-4. Run a separate verifier that checks entailment and exact quote support.
-5. Hide, mark, or lower-rank results whose reason cannot be verified.
-6. Display a coverage and evidence-confidence summary.
-
-Why it is a testable innovation hypothesis:
-
-- It targets the evidence-authenticity gap identified in the inspected AstaBench
-  scorer ([grader](../../asta_repo/asta-bench/astabench/evals/paper_finder/eval.py#L51)).
-- Its claim can be tested by quote/source matching, expert faithfulness
-  judgement, and result ablations.
-- Its usefulness is not presumed: precision, recall, latency, and abstention rate
-  must be compared against unverified rationales.
-
-The ablation should compare:
-
-- retrieval only;
-- retrieval + rationale generation;
-- retrieval + generated rationale + source verifier;
-- full system + verified uncertainty display.
-
-## 8. Bibliography
+## 7. Bibliography
 
 - Beltagy, I., Lo, K., & Cohan, A. (2019). *SciBERT: A Pretrained Language
   Model for Scientific Text*. EMNLP 2019.
