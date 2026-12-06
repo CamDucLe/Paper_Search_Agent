@@ -5,6 +5,8 @@ Gemini and LangGraph, plus the tooling to evaluate it. The trial report is `repo
 
 Note: This README file is written manually by me.
 
+Demo video link: https://drive.google.com/file/d/1bNIT0mNTrhil4D5rJt760A7Cl_60O5p3/view?usp=sharing
+
 ## Quick start
 
 ```bash
